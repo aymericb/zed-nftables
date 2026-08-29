@@ -1,0 +1,203 @@
+==================
+include and define/redefine/undefine
+==================
+
+include "foo.nft"
+
+define x = 10
+redefine x = 20
+undefine x
+
+define y = "hi"
+define z = 1.2.3.4
+define v = $z
+define s = { 1, 2, 3 }
+define n = - 5
+
+---
+
+(source_file
+  (include_directive
+    path: (quoted_string))
+  (define_directive
+    name: (identifier)
+    value: (number))
+  (redefine_directive
+    name: (identifier)
+    value: (number))
+  (undefine_directive
+    name: (identifier))
+  (define_directive
+    name: (identifier)
+    value: (quoted_string))
+  (define_directive
+    name: (identifier)
+    value: (ipv4_address))
+  (define_directive
+    name: (identifier)
+    value: (variable_reference
+      (identifier)))
+  (define_directive
+    name: (identifier)
+    value: (set_literal
+      (number)
+      (number)
+      (number)))
+  (define_directive
+    name: (identifier)
+    value: (number)))
+
+==================
+empty table declaration
+==================
+
+table inet filter {
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)))
+
+==================
+table flags
+==================
+
+table inet filter {
+	flags dormant
+}
+
+table inet filter2 {
+	flags dormant, owner
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    flags: (table_flag))
+  (add_command
+    family: (family)
+    name: (identifier)
+    flags: (table_flag)
+    flags: (table_flag)))
+
+==================
+redefine and undefine inside table block
+==================
+
+table inet filter {
+	redefine x = 1
+	undefine y
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (redefine_directive
+      name: (identifier)
+      value: (number))
+    (undefine_directive
+      name: (identifier))))
+
+==================
+generic top-level commands
+==================
+
+add table inet filter
+delete table inet filter
+list ruleset
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier))
+  (delete_command
+    family: (family)
+    name: (identifier))
+  (list_command))
+
+==================
+comments and blank lines
+==================
+
+# whole line comment
+table inet filter { # trailing comment
+
+	chain input { # another
+		type filter hook input priority 0;
+	}
+}
+
+---
+
+(source_file
+  (comment)
+  (add_command
+    family: (family)
+    name: (identifier)
+    (comment)
+    (chain_declaration
+      name: (identifier)
+      (comment)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number)))))
+
+==================
+file without trailing newline
+==================
+define x = 1
+---
+
+(source_file
+  (define_directive
+    name: (identifier)
+    value: (number)))
+
+==================
+define value uses the full expression tower (prefix, comma-list, bitwise, concat, empty set)
+==================
+
+define prefixed = 10.0.0.0/8
+define ports = 80, 443
+define combo = tcp | udp
+define empty = {}
+define concat = 1.2.3.4 . 22
+
+---
+
+(source_file
+  (define_directive
+    name: (identifier)
+    value: (prefix_expression
+      value: (ipv4_address)
+      length: (number)))
+  (define_directive
+    name: (identifier)
+    value: (comma_list
+      (number)
+      (number)))
+  (define_directive
+    name: (identifier)
+    value: (binary_expression
+      left: (identifier)
+      right: (identifier)))
+  (define_directive
+    name: (identifier)
+    value: (set_literal))
+  (define_directive
+    name: (identifier)
+    value: (concat_expression
+      (ipv4_address)
+      (number))))

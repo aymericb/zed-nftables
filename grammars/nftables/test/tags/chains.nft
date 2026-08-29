@@ -1,0 +1,33 @@
+table inet filter {
+  chain input {
+  #     ^ definition.function
+    type filter hook input priority filter; policy drop;
+    tcp dport { 22, 80, 443 } jump services
+    #                              ^ reference.call
+    ip saddr 10.0.0.0/8 goto lan
+    #                        ^ reference.call
+  }
+
+  chain services {
+  #     ^ definition.function
+    accept
+  }
+
+  chain lan {
+  #     ^ definition.function
+    ct state established,related accept
+  }
+
+  chain dispatch {
+  #     ^ definition.function
+    tcp dport vmap { 22 : jump services, 443 : goto lan }
+    #                          ^ reference.call
+    #                                               ^ reference.call
+  }
+}
+
+add chain inet filter forward { type filter hook forward priority filter; }
+#                     ^ definition.function
+
+create chain inet filter output
+#                        ^ definition.function
