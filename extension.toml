@@ -1,0 +1,11 @@
+id = "nftables"
+name = "nftables"
+version = "0.1.0"
+schema_version = 1
+authors = ["Local development extension"]
+description = "Tree-sitter syntax highlighting for nftables rulesets."
+repository = "https://github.com/hanazuki/tree-sitter-nftables"
+
+[grammars.nftables]
+repository = "https://github.com/hanazuki/tree-sitter-nftables"
+rev = "c43e8d3af7e0b1281c8543ffdcfad36183681773"
