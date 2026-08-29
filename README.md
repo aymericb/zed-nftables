@@ -1,10 +1,10 @@
 # nftables for Zed
 
-This is a zed language extension to add syntax higlighting for the nftables rulesets.
+This is a Zed language extension to add syntax higlighting for the nftables rulesets.
 
 This is entirely vibe coded with GPT-5.6 Sol, and based on the grammar from [hanazuki/tree-sitter-nftables](https://github.com/hanazuki/tree-sitter-nftables).
 
-Licensed under the [GNU General Public License v2.0](LICENSE). Unfortunately that is not one of the licenses accepted by Zed for extensions [see list](https://zed.dev/docs/extensions/publishing/license-requirements)
+Licensed under the [GNU General Public License v2.0](LICENSE). Unfortunately that is not one of the licenses accepted by Zed for extensions [see list](https://zed.dev/docs/extensions/publishing/license-requirements), so this extension will never be published.
 
 ## Supported Files
 
