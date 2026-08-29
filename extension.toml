@@ -7,5 +7,6 @@ description = "Tree-sitter syntax highlighting for nftables rulesets."
 repository = "https://github.com/aymericb/zed-nftables"
 
 [grammars.nftables]
-repository = "https://github.com/hanazuki/tree-sitter-nftables"
-rev = "c43e8d3af7e0b1281c8543ffdcfad36183681773"
+repository = "https://github.com/aymericb/zed-nftables"
+rev = "2cf83873aa039f2e9d7a9893ed74d4ff030d9d07"
+path = "grammars/nftables"
