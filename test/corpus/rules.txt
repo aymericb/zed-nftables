@@ -1,0 +1,1628 @@
+==================
+meta match: iif accept
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		iif "lo" accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (meta_expression)
+          right: (quoted_string))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+payload match: tcp dport accept
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		tcp dport 22 accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+set literal RHS with counter and drop
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		tcp dport { 22, 80, 443 } counter drop
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (set_literal
+            (number)
+            (number)
+            (number)))
+        (counter_statement)
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+prefix expression: ip saddr with /len
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		ip saddr 10.0.0.0/8 drop
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (prefix_expression
+            value: (ipv4_address)
+            length: (number)))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+bare comma-list on RHS (no braces)
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		ct state established,related accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (ct_expression)
+          right: (comma_list
+            (identifier)
+            (identifier)))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+log statement with prefix and level
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		log prefix "x" level debug
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (log_statement
+          prefix: (quoted_string)
+          level: (identifier))))))
+
+==================
+log statement with unquoted prefix
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		log prefix myprefix level debug
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (log_statement
+          prefix: (identifier)
+          level: (identifier))))))
+
+==================
+limit statement
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		limit rate 10/second
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (limit_statement
+          rate: (number))))))
+
+==================
+limit statement with byte rate
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		limit rate 1 mbytes/second
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (limit_statement
+          rate: (number)
+          unit: (identifier))))))
+
+==================
+masquerade statement
+==================
+
+table ip nat {
+	chain postrouting {
+		type nat hook postrouting priority 100;
+		oif "eth0" masquerade
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (meta_expression)
+          right: (quoted_string))
+        (masquerade_statement)))))
+
+==================
+snat statement
+==================
+
+table ip nat {
+	chain postrouting {
+		type nat hook postrouting priority 100;
+		snat to 1.2.3.4
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (nat_statement
+          address: (ipv4_address))))))
+
+==================
+jump / goto verdicts
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		tcp dport 22 goto accepted
+		jump other_chain
+	}
+	chain accepted {
+	}
+	chain other_chain {
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression
+            target: (identifier))))
+      (rule
+        (verdict_statement
+          (verdict_expression
+            target: (identifier)))))
+    (chain_declaration
+      name: (identifier))
+    (chain_declaration
+      name: (identifier))))
+
+==================
+masked match: meta mark & 0x0f == 3
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		meta mark & 0x0f == 3 accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (binary_expression
+            left: (meta_expression)
+            right: (number))
+          op: (relational_operator)
+          right: (number))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+bitwise or of parenthesized identifiers on the RHS
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		tcp flags & (fin | syn) == syn accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (binary_expression
+            left: (payload_expression)
+            right: (binary_expression
+              left: (identifier)
+              right: (identifier)))
+          op: (relational_operator)
+          right: (identifier))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+concatenated match key with dotted set literal RHS
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		ip saddr . tcp dport { 1.2.3.4 . 22, 5.6.7.8 . 80 } accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (concat_expression
+            (payload_expression)
+            (payload_expression))
+          right: (set_literal
+            (concat_expression
+              (ipv4_address)
+              (number))
+            (concat_expression
+              (ipv4_address)
+              (number))))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+named set reference on the RHS
+==================
+
+table inet filter {
+	set blocklist {
+		type ipv4_addr
+	}
+	chain input {
+		type filter hook input priority 0;
+		ip saddr @blocklist drop
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (set_declaration
+      name: (identifier)
+      type: (type_identifier))
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (set_reference
+            (identifier)))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+ether/vlan payload fields, and arp's mandatory ether|ip suffix
+==================
+
+table netdev filter {
+	chain input {
+		type filter hook ingress device "eth0" priority 0;
+		ether type ip accept
+		vlan id 100 accept
+		arp saddr ip 10.0.0.1 accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        device: (quoted_string)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (identifier))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (ipv4_address))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+meta qualified vs. unqualified keys
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		meta secmark 1 accept
+		iifname "lo" accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (meta_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (meta_expression)
+          right: (quoted_string))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+ct original/reply direction-qualified and family-qualified keys
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		ct original proto-src 1234 accept
+		ct original ip saddr 1.2.3.4 accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (ct_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (ct_expression)
+          right: (ipv4_address))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+exthdr fields: hbh, indexed rt0/srh subscripts, and the exthdr presence test
+==================
+
+table ip6 filter {
+	chain input {
+		type filter hook input priority 0;
+		hbh nexthdr 6 accept
+		rt0 addr[0] 1 accept
+		srh sid[0] 1 accept
+		exthdr hbh exists accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (exthdr_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (exthdr_expression
+            index: (number))
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (exthdr_expression
+            index: (number))
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (exthdr_expression)
+          right: (boolean_expression))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+rt overload: routing exthdr (rt nexthdr) vs. routing metadata (rt classid/nexthop/mtu)
+==================
+
+table ip6 filter {
+	chain input {
+		type filter hook input priority 0;
+		rt nexthdr 43 accept
+		rt classid 1 accept
+		rt ip6 nexthop ::1 accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (exthdr_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (rt_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (rt_expression)
+          right: (ipv6_address))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+tcp option kind+field forms, including the numeric raw @kind,offset,length spelling
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		tcp option mss size 1360 accept
+		tcp option sack-permitted length 2 accept
+		tcp option @2,0,4 == 1 accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression
+            kind: (number)
+            offset: (number)
+            length: (number))
+          op: (relational_operator)
+          right: (number))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+raw payload expressions (@base,offset,length)
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		@nh,8,8 == 0x11 accept
+		meta l4proto tcp @th,16,16 8080 accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (payload_expression
+            (payload_raw_expression
+              offset: (number)
+              length: (number)))
+          op: (relational_operator)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (meta_expression)
+          right: (identifier))
+        (match_statement
+          left: (payload_expression
+            (payload_raw_expression
+              offset: (number)
+              length: (number)))
+          right: (number))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+dccp option, sctp chunk, ip option, and tunnel decode fields (vxlan/geneve/gre)
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		dccp option 5 exists accept
+		sctp chunk data tsn 1 accept
+		sctp chunk sack a-rwnd 1 accept
+		ip option ra type 1 accept
+		udp dport 4789 vxlan vni 100 accept
+		udp dport 6081 geneve type 1 accept
+		gre protocol 0x0800 accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (payload_expression
+            option: (number))
+          right: (boolean_expression))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+numgen, hash (jhash with a selector expr, and symhash), fib, osf, ipsec, socket, tunnel expressions
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		numgen inc mod 4 == 0 accept
+		jhash ip saddr mod 4 seed 1 == 0 accept
+		symhash mod 4 == 0 accept
+		fib saddr . iif oif == 0 accept
+		osf ttl skip version "Linux" accept
+		ipsec in spi 1 accept
+		socket transparent 1 accept
+		tunnel id 1 accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (numgen_expression
+            mod: (number))
+          op: (relational_operator)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (hash_expression
+            expr: (payload_expression)
+            mod: (number)
+            seed: (number))
+          op: (relational_operator)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (hash_expression
+            mod: (number))
+          op: (relational_operator)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (fib_expression)
+          op: (relational_operator)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (osf_expression)
+          right: (quoted_string))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (ipsec_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (socket_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (tunnel_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+verdict map (vmap): literal and named-set forms
+==================
+
+table inet filter {
+	map myvmap {
+		type inet_proto : verdict
+	}
+	chain input {
+		type filter hook input priority 0;
+		ip protocol vmap { tcp : accept, udp : drop }
+		ip protocol vmap @myvmap
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (map_declaration
+      name: (identifier)
+      key_type: (type_identifier)
+      value_type: (type_identifier))
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (verdict_statement
+          (vmap_expression
+            key: (payload_expression)
+            map: (vmap_literal
+              (vmap_pair
+                key: (identifier)
+                verdict: (verdict_expression))
+              (vmap_pair
+                key: (identifier)
+                verdict: (verdict_expression))))))
+      (rule
+        (verdict_statement
+          (vmap_expression
+            key: (payload_expression)
+            map: (set_reference
+              (identifier))))))))
+
+==================
+nat flags, port range, and the concat-map/interval/prefix nat forms
+==================
+
+table ip nat {
+	chain postrouting {
+		type nat hook postrouting priority 100;
+		snat to 1.2.3.4 persistent
+		tcp dport 1024-2048 snat to 1.2.3.4:1024-2048 random,persistent
+		dnat ip addr . port to tcp dport map { 80 : 10.0.0.2 . 8080 }
+		snat ip prefix to 1.2.3.0/24
+		dnat ip interval to 1.2.3.4-1.2.3.10
+		tcp dport 1024-2048 masquerade to :1024-2048 fully-random
+		tcp dport 1024 redirect to :1024 random
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (nat_statement
+          address: (ipv4_address)
+          flags: (nat_flag)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (range_expression
+            from: (number)
+            to: (number)))
+        (nat_statement
+          address: (ipv4_address)
+          port: (range_expression
+            from: (number)
+            to: (number))
+          flags: (nat_flag)
+          flags: (nat_flag)))
+      (rule
+        (nat_statement
+          map: (map_expression
+            key: (payload_expression)
+            value: (set_literal
+              (map_pair
+                key: (number)
+                value: (concat_expression
+                  (ipv4_address)
+                  (number)))))))
+      (rule
+        (nat_statement
+          address: (prefix_expression
+            value: (ipv4_address)
+            length: (number))))
+      (rule
+        (nat_statement
+          address: (range_expression
+            from: (ipv4_address)
+            to: (ipv4_address))))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (range_expression
+            from: (number)
+            to: (number)))
+        (masquerade_statement
+          port: (range_expression
+            from: (number)
+            to: (number))
+          flags: (nat_flag)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (redirect_statement
+          port: (number)
+          flags: (nat_flag))))))
+
+==================
+log statement flags: tcp flag list, ip options, and the bare keywords
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		log flags tcp sequence,options
+		log flags ip options
+		log flags skuid
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (log_statement
+          flags: (log_flags)))
+      (rule
+        (log_statement
+          flags: (log_flags)))
+      (rule
+        (log_statement
+          flags: (log_flags))))))
+
+==================
+selector-keyed map as a nat target and a SET statement value
+==================
+
+table ip nat {
+	chain prerouting {
+		type nat hook prerouting priority 0;
+		dnat to ip protocol map { tcp : 1.2.3.4, udp : 5.6.7.8 }
+	}
+}
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		meta mark set ip protocol map { tcp : 1, udp : 2 }
+		ct mark set ip protocol map { tcp : 1, udp : 2 }
+		ip ttl set ip protocol map { tcp : 64, udp : 32 }
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (nat_statement
+          address: (map_expression
+            key: (payload_expression)
+            value: (set_literal
+              (map_pair
+                key: (identifier)
+                value: (ipv4_address))
+              (map_pair
+                key: (identifier)
+                value: (ipv4_address))))))))
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (meta_statement
+          value: (map_expression
+            key: (payload_expression)
+            value: (set_literal
+              (map_pair
+                key: (identifier)
+                value: (number))
+              (map_pair
+                key: (identifier)
+                value: (number))))))
+      (rule
+        (ct_statement
+          value: (map_expression
+            key: (payload_expression)
+            value: (set_literal
+              (map_pair
+                key: (identifier)
+                value: (number))
+              (map_pair
+                key: (identifier)
+                value: (number))))))
+      (rule
+        (payload_statement
+          field: (payload_expression)
+          value: (map_expression
+            key: (payload_expression)
+            value: (set_literal
+              (map_pair
+                key: (identifier)
+                value: (number))
+              (map_pair
+                key: (identifier)
+                value: (number)))))))))
+
+==================
+selector-keyed maps as dup/fwd device and address targets
+==================
+
+table ip filter {
+	chain input {
+		type filter hook input priority 0;
+		dup to 1.2.3.4 device ip protocol map { tcp : "eth0", udp : "eth1" }
+	}
+}
+table netdev filter {
+	chain input {
+		type filter hook ingress device "eth0" priority 0;
+		fwd to ip protocol map { tcp : "eth0", udp : "eth1" }
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (dup_statement
+          address: (ipv4_address)
+          device: (map_expression
+            key: (payload_expression)
+            value: (set_literal
+              (map_pair
+                key: (identifier)
+                value: (quoted_string))
+              (map_pair
+                key: (identifier)
+                value: (quoted_string))))))))
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        device: (quoted_string)
+        priority: (number))
+      (rule
+        (fwd_statement
+          address: (map_expression
+            key: (payload_expression)
+            value: (set_literal
+              (map_pair
+                key: (identifier)
+                value: (quoted_string))
+              (map_pair
+                key: (identifier)
+                value: (quoted_string)))))))))
+
+==================
+selector-keyed map as a queue statement's to target
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		queue to ip protocol map { tcp : 0, udp : 1 }
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (queue_statement
+          to: (map_expression
+            key: (payload_expression)
+            map: (set_literal
+              (map_pair
+                key: (identifier)
+                value: (number))
+              (map_pair
+                key: (identifier)
+                value: (number)))))))))
+
+==================
+tunnel "inner-packet decode" is ordinary sequential payload matching, not new syntax
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		ip protocol gre gre protocol 0x0800 ip daddr 1.2.3.4 accept
+		udp dport 4789 vxlan vni 100 ip saddr 10.0.0.1 accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (identifier))
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (match_statement
+          left: (payload_expression)
+          right: (ipv4_address))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (match_statement
+          left: (payload_expression)
+          right: (ipv4_address))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+tunnel inner-expr decode: vxlan/geneve/gretap over eth or inet payloads, and gre over inet only
+==================
+
+table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		udp dport 4789 vxlan ip saddr 10.0.0.1 accept
+		udp dport 6081 geneve tcp dport 4789 accept
+		gretap ether saddr 00:11:22:33:44:55 accept
+		gre ip6 daddr ::1 accept
+		udp dport 4789 vxlan vlan id 10 accept
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (match_statement
+          left: (payload_expression)
+          right: (ipv4_address))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (mac_address))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (ipv6_address))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (match_statement
+          left: (payload_expression)
+          right: (number))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+tcp flags with mask list: value/list and list/list forms (relational_expr SLASH list_rhs_expr)
+==================
+
+table inet filter {
+	chain input {
+		tcp flags syn / syn,ack accept
+		tcp flags syn,ack / syn,ack,fin accept
+		tcp flags == syn / syn,ack drop
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    (family)
+    (identifier)
+    (chain_declaration
+      (identifier)
+      (rule
+        (match_statement
+          (payload_expression)
+          (flagcmp_expression
+            (identifier)
+            (comma_list
+              (identifier)
+              (identifier))))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          (payload_expression)
+          (flagcmp_expression
+            (comma_list
+              (identifier)
+              (identifier))
+            (comma_list
+              (identifier)
+              (identifier)
+              (identifier))))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          (payload_expression)
+          (relational_operator)
+          (flagcmp_expression
+            (identifier)
+            (comma_list
+              (identifier)
+              (identifier))))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+negation relational operator: ! and not
+==================
+
+table inet filter {
+	chain input {
+		ct state ! established
+		tcp flags not syn
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    (family)
+    (identifier)
+    (chain_declaration
+      (identifier)
+      (rule
+        (match_statement
+          (ct_expression)
+          (relational_operator)
+          (identifier)))
+      (rule
+        (match_statement
+          (payload_expression)
+          (relational_operator)
+          (identifier))))))
+
+==================
+LHS ladder: parenthesized bitwise LHS, left-nested binops, and a variable relational LHS
+==================
+
+define markval = 0x00000032
+table inet filter {
+	chain input {
+		(ip saddr & 255.255.255.0) == 10.0.0.0 accept
+		ct mark & 0xff & 0x0f == 1 accept
+		meta mark $markval accept
+	}
+}
+
+---
+
+(source_file
+  (define_directive
+    (identifier)
+    (number))
+  (add_command
+    (family)
+    (identifier)
+    (chain_declaration
+      (identifier)
+      (rule
+        (match_statement
+          (binary_expression
+            (payload_expression)
+            (ipv4_address))
+          (relational_operator)
+          (ipv4_address))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          (binary_expression
+            (binary_expression
+              (ct_expression)
+              (number))
+            (number))
+          (relational_operator)
+          (number))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          (meta_expression)
+          (variable_reference
+            (identifier)))
+        (verdict_statement
+          (verdict_expression))))))
+
+==================
+ip option presence-only form (no field, e.g. "exists"/"missing" checks)
+==================
+
+table inet filter {
+	chain input {
+		ip option lsrr exists accept
+		ip option rr missing drop
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (boolean_expression))
+        (verdict_statement
+          (verdict_expression)))
+      (rule
+        (match_statement
+          left: (payload_expression)
+          right: (boolean_expression))
+        (verdict_statement
+          (verdict_expression))))))

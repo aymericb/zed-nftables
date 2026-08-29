@@ -1,0 +1,839 @@
+==================
+rule commands: add/replace/insert, with handle and position specs
+==================
+
+add table inet filter
+add chain inet filter input
+add rule inet filter input counter
+add rule inet filter input counter
+
+add rule inet filter input tcp dport 22 accept
+replace rule inet filter input handle 4 tcp dport 22 accept
+insert rule inet filter input position 3 tcp dport 22 accept
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    chain: (identifier)
+    rule: (rule
+      (counter_statement)))
+  (add_command
+    family: (family)
+    table: (identifier)
+    chain: (identifier)
+    rule: (rule
+      (counter_statement)))
+  (add_command
+    family: (family)
+    table: (identifier)
+    chain: (identifier)
+    rule: (rule
+      (match_statement
+        left: (payload_expression)
+        right: (number))
+      (verdict_statement
+        (verdict_expression))))
+  (replace_command
+    family: (family)
+    table: (identifier)
+    chain: (identifier)
+    (handle_spec
+      handle: (number))
+    rule: (rule
+      (match_statement
+        left: (payload_expression)
+        right: (number))
+      (verdict_statement
+        (verdict_expression))))
+  (insert_command
+    family: (family)
+    table: (identifier)
+    chain: (identifier)
+    (position_spec
+      position: (number))
+    rule: (rule
+      (match_statement
+        left: (payload_expression)
+        right: (number))
+      (verdict_statement
+        (verdict_expression)))))
+
+==================
+bare rule shorthand (no leading `add rule`)
+==================
+
+add table ip filter
+add chain ip filter input
+
+ip filter input tcp dport 22 accept;
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    chain: (identifier)
+    rule: (rule
+      (match_statement
+        left: (payload_expression)
+        right: (number))
+      (verdict_statement
+        (verdict_expression)))))
+
+==================
+delete/destroy by handle, get element
+==================
+
+delete table inet handle 3
+delete table handle 30
+destroy rule inet filter input handle 3
+get element inet filter myset { 1.2.3.4 }
+
+---
+
+(source_file
+  (delete_command
+    family: (family)
+    (handle_spec
+      handle: (number)))
+  (delete_command
+    (handle_spec
+      handle: (number)))
+  (destroy_command
+    family: (family)
+    table: (identifier)
+    chain: (identifier)
+    (handle_spec
+      handle: (number)))
+  (get_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    elements: (set_literal
+      (ipv4_address))))
+
+==================
+delete chain/set/counter by handle (name and handle are mutually exclusive)
+==================
+
+add table inet filter
+add chain inet filter c1
+
+add table inet filter2
+add set inet filter2 s1 {
+	type ipv4_addr
+}
+
+add table inet filter3
+add counter inet filter3 n1
+
+delete chain inet filter handle 1
+delete set inet filter2 handle 1
+delete counter inet filter3 handle 1
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    type: (type_identifier))
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (delete_command
+    family: (family)
+    table: (identifier)
+    (handle_spec
+      handle: (number)))
+  (delete_command
+    family: (family)
+    table: (identifier)
+    (handle_spec
+      handle: (number)))
+  (delete_command
+    family: (family)
+    table: (identifier)
+    (handle_spec
+      handle: (number))))
+
+==================
+list/reset/flush: plural/bare kinds needing no spec
+==================
+
+list tables
+reset counters
+flush ruleset
+
+---
+
+(source_file
+  (list_command)
+  (reset_command)
+  (flush_command))
+
+==================
+rename_command
+==================
+
+add table inet filter
+add chain inet filter input
+
+rename chain inet filter input newinput
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (rename_command
+    family: (family)
+    table: (identifier)
+    chain: (identifier)
+    new_name: (identifier)))
+
+==================
+import/export and monitor commands
+==================
+
+import ruleset json
+export vm json
+monitor new tables json
+
+---
+
+(source_file
+  (import_command)
+  (export_command)
+  (monitor_command
+    event: (identifier)))
+
+==================
+describe_command with a selector target
+==================
+
+describe tcp flags
+
+---
+
+(source_file
+  (describe_command
+    target: (payload_expression)))
+
+==================
+describe_command with a bare datatype name (no field)
+==================
+
+describe ipv4_addr
+describe tcp_flag
+
+---
+
+(source_file
+  (describe_command
+    target: (identifier))
+  (describe_command
+    target: (identifier)))
+
+==================
+add/create table with a full nested body, and the bare no-body forms
+==================
+
+add table inet filter {
+	chain input {
+		type filter hook input priority 0;
+		accept
+	}
+}
+create table inet filter2 {
+	comment "test"
+}
+add table inet filter3
+delete table inet filter3
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (chain_declaration
+      name: (identifier)
+      (hook_spec
+        type: (identifier)
+        hook: (identifier)
+        priority: (number))
+      (rule
+        (verdict_statement
+          (verdict_expression)))))
+  (create_command
+    family: (family)
+    name: (identifier)
+    (comment_property
+      value: (quoted_string)))
+  (add_command
+    family: (family)
+    name: (identifier))
+  (delete_command
+    family: (family)
+    name: (identifier)))
+
+==================
+add chain/set/map with a full body, and delete chain by name
+==================
+
+add table inet filter
+
+add chain inet filter input {
+	type filter hook input priority 0;
+	accept
+}
+delete chain inet filter input
+add set inet filter myset {
+	type ipv4_addr
+	elements = { 1.2.3.4 }
+}
+add map inet filter mymap {
+	type ipv4_addr : ipv4_addr
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    (hook_spec
+      type: (identifier)
+      hook: (identifier)
+      priority: (number))
+    (rule
+      (verdict_statement
+        (verdict_expression))))
+  (delete_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    type: (type_identifier)
+    elements: (set_literal
+      (ipv4_address)))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    key_type: (type_identifier)
+    value_type: (type_identifier)))
+
+==================
+delete/reset rule by handle, and reset rules broadly
+==================
+
+add table ip filter
+add chain ip filter input
+add rule ip filter input counter
+add rule ip filter input counter
+
+delete rule ip filter input handle 2
+reset rule ip filter input handle 3
+reset rules ip filter input
+reset rules
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    chain: (identifier)
+    rule: (rule
+      (counter_statement)))
+  (add_command
+    family: (family)
+    table: (identifier)
+    chain: (identifier)
+    rule: (rule
+      (counter_statement)))
+  (delete_command
+    family: (family)
+    table: (identifier)
+    chain: (identifier)
+    (handle_spec
+      handle: (number)))
+  (reset_command
+    family: (family)
+    table: (identifier)
+    chain: (identifier)
+    (handle_spec
+      handle: (number)))
+  (reset_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (reset_command))
+
+==================
+list hooks with a device clause, and bare
+==================
+
+list hooks ip device eth0
+list hooks
+
+---
+
+(source_file
+  (list_command
+    family: (family)
+    device: (identifier))
+  (list_command))
+
+==================
+standalone add bodies (bare, inline config, and braced block) for counter/quota/limit/secmark/synproxy/tunnel/ct-helper/ct-timeout/ct-expectation
+==================
+
+add table ip t
+
+add counter ip t c
+add counter ip t c packets 1 bytes 2
+add counter ip t c2 { packets 1 bytes 2 ; }
+add quota ip t q 5 mbytes
+add quota ip t q2 { over 5 mbytes used 1 mbytes ; }
+add limit ip t l rate 10/second
+add limit ip t l2 { rate 10/second burst 5 packets ; }
+add secmark ip t s "system_u:object_r:foo_t:s0"
+add secmark ip t s2 { comment "hi" ; }
+add synproxy ip t sp mss 1460 wscale 7
+add synproxy ip t sp2 { mss 1460 wscale 7 timestamp ; }
+add tunnel ip t tn { id 1 ; }
+add ct helper ip t h { type "ftp" protocol tcp ; }
+add ct timeout ip t th0 { protocol tcp ; }
+add ct expectation ip t te { protocol tcp ; dport 21 ; timeout 1s ; size 1 ; }
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    packets: (number)
+    bytes: (number))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    packets: (number)
+    bytes: (number))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    quota: (number)
+    unit: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    quota: (number)
+    unit: (identifier)
+    used: (number)
+    used_unit: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    rate: (number))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    rate: (number)
+    burst: (number))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    context: (quoted_string))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    (comment_property
+      value: (quoted_string)))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    mss: (number)
+    wscale: (number))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    mss: (number)
+    wscale: (number)
+    flags: (synproxy_timestamp))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    id: (number))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    type: (quoted_string))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    dport: (number)
+    timeout: (timespan)
+    size: (number)))
+
+==================
+add rule / bare rule shorthand without the rule keyword
+==================
+
+add table ip filter
+add chain ip filter output
+
+add filter output accept
+rule filter output accept
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (add_command
+    table: (identifier)
+    chain: (identifier)
+    rule: (rule
+      (verdict_statement
+        (verdict_expression))))
+  (add_command
+    table: (identifier)
+    chain: (identifier)
+    rule: (rule
+      (verdict_statement
+        (verdict_expression)))))
+
+==================
+delete chain with a block
+==================
+
+add table inet filter
+add chain inet filter input
+
+delete chain inet filter input { counter; }
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (delete_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    (rule
+      (counter_statement))))
+
+==================
+reset rules with table/chain keywords and bare family
+==================
+
+add table inet filter
+add chain inet filter input
+
+reset rules table inet filter
+reset rules chain inet filter input
+reset rules ip
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (reset_command
+    family: (family)
+    name: (identifier))
+  (reset_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (reset_command
+    family: (family)))
+
+==================
+list/flush: ct table forms, flow tables, meters
+==================
+
+add table inet filter
+add chain inet filter input
+add ct timeout inet filter myobj { protocol tcp; policy = { established: 120s }; }
+add rule inet filter input meter mymeter { ip saddr limit rate 10/second }
+
+list ct helpers table inet filter
+list ct timeout inet filter myobj
+list flow tables
+list meters ip
+flush flow table inet filter mymeter
+flush meter inet filter mymeter
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)
+    states: (ct_timeout_state
+      state: (identifier)
+      value: (timespan)))
+  (add_command
+    family: (family)
+    table: (identifier)
+    chain: (identifier)
+    rule: (rule
+      (meter_statement
+        name: (identifier)
+        key: (payload_expression)
+        body: (limit_statement
+          rate: (number)))))
+  (list_command
+    family: (family)
+    name: (identifier))
+  (list_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (list_command)
+  (list_command
+    family: (family))
+  (flush_command
+    family: (family)
+    table: (identifier)
+    name: (identifier))
+  (flush_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)))
+
+==================
+get_command only accepts element
+:error
+==================
+
+get table inet filter
+
+---
+
+
+
+==================
+flush_command does not accept objects
+:error
+==================
+
+flush counter inet filter c1
+
+---
+
+
+
+==================
+create_command does not accept rules
+:error
+==================
+
+create rule inet filter input accept
+
+---
+
+
+
+==================
+replace_command requires a rule handle
+:error
+==================
+
+replace rule inet filter input accept
+
+---
+
+
+
+==================
+add_command set requires a block
+:error
+==================
+
+add set inet filter myset
+
+---
+
+
+
+==================
+add_command quota requires a config
+:error
+==================
+
+add quota inet filter q
+
+---
+
+
+
+==================
+delete_command chain requires the chain name or handle
+:error
+==================
+
+delete chain filter
+
+---
+
+
+
+==================
+list_command table requires a table name
+:error
+==================
+
+list table inet
+
+---
+
+
+
+==================
+plural kinds are not accepted by add/delete
+:error
+==================
+
+add tables inet
+
+---
+
+
+
+==================
+reserved words: unscoped scanner keywords cannot be identifiers
+:error
+==================
+
+add table inet th
+
+---
+
+
+
+==================
+reserved words: "last" and scoped scanner keywords are valid identifiers
+==================
+
+add table inet last
+add table inet saddr
+add chain inet saddr packets
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    name: (identifier))
+  (add_command
+    family: (family)
+    table: (identifier)
+    name: (identifier)))

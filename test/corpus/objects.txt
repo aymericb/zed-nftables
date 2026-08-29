@@ -1,0 +1,434 @@
+==================
+counter declaration with packets/bytes, comment, and an include/define
+==================
+
+table inet filter {
+	counter c {
+		packets 5 bytes 100
+		comment "a counter"
+		include "foo.nft"
+		define x = 1
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (counter_declaration
+      name: (identifier)
+      packets: (number)
+      bytes: (number)
+      (comment_property
+        value: (quoted_string))
+      (include_directive
+        path: (quoted_string))
+      (define_directive
+        name: (identifier)
+        value: (number)))))
+
+==================
+flowtable declaration with hook, priority, and a device list
+==================
+
+table inet filter {
+	flowtable ft {
+		hook ingress priority 0;
+		devices = { eth0, eth1 };
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (flowtable_declaration
+      name: (identifier)
+      hook: (identifier)
+      priority: (number)
+      devices: (flowtable_expr
+        members: (identifier)
+        members: (identifier)))))
+
+==================
+flowtable device list with a trailing comma
+==================
+
+table inet filter {
+	flowtable ft {
+		hook ingress priority 0;
+		devices = { eth0, eth1, };
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (flowtable_declaration
+      name: (identifier)
+      hook: (identifier)
+      priority: (number)
+      devices: (flowtable_expr
+        members: (identifier)
+        members: (identifier)))))
+
+==================
+flowtable device list with a glob device name (ASTERISK_STRING)
+==================
+
+table inet filter {
+	flowtable ft {
+		hook ingress priority 0;
+		devices = { eth*, "wlan\*a" };
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (flowtable_declaration
+      name: (identifier)
+      hook: (identifier)
+      priority: (number)
+      devices: (flowtable_expr
+        members: (wildcard)
+        members: (quoted_string)))))
+
+==================
+quota, limit, and secmark declarations
+==================
+
+table inet filter {
+	quota q {
+		over 5 mbytes
+		define x = 1
+	}
+	limit l {
+		rate 10/second burst 5 packets
+	}
+	secmark sm {
+		"system_u:object_r:example_t:s0"
+		undefine x
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (quota_declaration
+      name: (identifier)
+      quota: (number)
+      unit: (identifier)
+      (define_directive
+        name: (identifier)
+        value: (number)))
+    (limit_declaration
+      name: (identifier)
+      rate: (number)
+      burst: (number))
+    (secmark_declaration
+      name: (identifier)
+      context: (quoted_string)
+      (undefine_directive
+        name: (identifier)))))
+
+==================
+limit declaration with byte rate
+==================
+
+table inet filter {
+	limit l {
+		rate over 1024 bytes/second burst 512 kbytes
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (limit_declaration
+      name: (identifier)
+      rate: (number)
+      unit: (identifier)
+      burst: (number)
+      burst_unit: (identifier))))
+
+==================
+synproxy and tunnel declarations, including a nested vxlan sub-block
+==================
+
+table inet filter {
+	synproxy sp {
+		mss 1460
+		wscale 7
+		timestamp
+	}
+	tunnel tun1 {
+		id 1
+		ip saddr 1.2.3.4
+		dport 4789
+		define a = 1
+		erspan {
+			version 1
+			redefine a = 2
+		}
+	}
+	tunnel tun2 {
+		id 2
+		vxlan {
+			gbp 1
+			undefine a
+		}
+	}
+	tunnel tun3 {
+		id 3
+		geneve {
+			class 1 opt-type 2 data "0x1234"
+			include "foo.nft"
+		}
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (synproxy_declaration
+      name: (identifier)
+      mss: (number)
+      wscale: (number)
+      flags: (synproxy_timestamp))
+    (tunnel_declaration
+      name: (identifier)
+      id: (number)
+      address: (ipv4_address)
+      dport: (number)
+      (define_directive
+        name: (identifier)
+        value: (number))
+      version: (number)
+      (redefine_directive
+        name: (identifier)
+        value: (number)))
+    (tunnel_declaration
+      name: (identifier)
+      id: (number)
+      gbp: (number)
+      (undefine_directive
+        name: (identifier)))
+    (tunnel_declaration
+      name: (identifier)
+      id: (number)
+      class: (number)
+      opt_type: (number)
+      data: (quoted_string)
+      (include_directive
+        path: (quoted_string)))))
+
+==================
+synproxy_config: inline and line-split forms, with timestamp/sack-perm independently optional
+==================
+
+table inet filter {
+	synproxy sp1 {
+		mss 1460 wscale 7 timestamp sack-perm
+	}
+	synproxy sp2 {
+		mss 1460
+		wscale 7
+		sack-perm
+	}
+	synproxy sp3 {
+		mss 1460
+		wscale 7
+		timestamp sack-perm
+	}
+	synproxy sp4 {
+		mss 1460
+		wscale 7
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (synproxy_declaration
+      name: (identifier)
+      mss: (number)
+      wscale: (number)
+      flags: (synproxy_timestamp)
+      flags: (synproxy_sack_perm))
+    (synproxy_declaration
+      name: (identifier)
+      mss: (number)
+      wscale: (number)
+      flags: (synproxy_sack_perm))
+    (synproxy_declaration
+      name: (identifier)
+      mss: (number)
+      wscale: (number)
+      flags: (synproxy_timestamp)
+      flags: (synproxy_sack_perm))
+    (synproxy_declaration
+      name: (identifier)
+      mss: (number)
+      wscale: (number))))
+
+==================
+ct helper/timeout/expectation declarations
+==================
+
+table inet filter {
+	ct helper h1 {
+		type "ftp" protocol tcp
+		l3proto ip
+	}
+	ct timeout t1 {
+		protocol tcp
+		policy = { established: 3600, close: 10 }
+	}
+	ct expectation e1 {
+		protocol tcp
+		dport 21
+		timeout 30s
+		size 1
+		l3proto ip
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (ct_helper_declaration
+      name: (identifier)
+      type: (quoted_string)
+      l3protocol: (family))
+    (ct_timeout_declaration
+      name: (identifier)
+      states: (ct_timeout_state
+        state: (identifier)
+        value: (number))
+      states: (ct_timeout_state
+        state: (identifier)
+        value: (number)))
+    (ct_expectation_declaration
+      name: (identifier)
+      dport: (number)
+      timeout: (timespan)
+      size: (number)
+      l3protocol: (family))))
+
+==================
+common directives inside flowtable, quota, limit, synproxy, and ct helper/timeout/expectation blocks
+==================
+
+table inet filter {
+	flowtable ft {
+		hook ingress priority 0;
+		include "foo.nft"
+	}
+	quota q {
+		over 5 mbytes
+		define x = 1
+	}
+	limit l {
+		rate 10/second burst 5 packets
+		redefine x = 2
+	}
+	synproxy sp {
+		mss 1460
+		wscale 7
+		include "foo.nft"
+	}
+	ct helper h1 {
+		type "ftp" protocol tcp
+		define b = 1
+	}
+	ct timeout t1 {
+		protocol tcp
+		redefine b = 2
+	}
+	ct expectation e1 {
+		protocol tcp
+		dport 21
+		timeout 30s
+		size 1
+		l3proto ip
+		undefine b
+	}
+}
+
+---
+
+(source_file
+  (add_command
+    family: (family)
+    name: (identifier)
+    (flowtable_declaration
+      name: (identifier)
+      hook: (identifier)
+      priority: (number)
+      (include_directive
+        path: (quoted_string)))
+    (quota_declaration
+      name: (identifier)
+      quota: (number)
+      unit: (identifier)
+      (define_directive
+        name: (identifier)
+        value: (number)))
+    (limit_declaration
+      name: (identifier)
+      rate: (number)
+      burst: (number)
+      (redefine_directive
+        name: (identifier)
+        value: (number)))
+    (synproxy_declaration
+      name: (identifier)
+      mss: (number)
+      wscale: (number)
+      (include_directive
+        path: (quoted_string)))
+    (ct_helper_declaration
+      name: (identifier)
+      type: (quoted_string)
+      (define_directive
+        name: (identifier)
+        value: (number)))
+    (ct_timeout_declaration
+      name: (identifier)
+      (redefine_directive
+        name: (identifier)
+        value: (number)))
+    (ct_expectation_declaration
+      name: (identifier)
+      dport: (number)
+      timeout: (timespan)
+      size: (number)
+      l3protocol: (family)
+      (undefine_directive
+        name: (identifier)))))

@@ -1,0 +1,14 @@
+{
+  "name": "tree-sitter-nftables",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "GPL-2.0-only",
+  "scripts": {
+    "generate": "tree-sitter generate",
+    "test": "tree-sitter test"
+  },
+  "devDependencies": {
+    "tree-sitter-cli": "^0.26.10",
+    "zx": "^8.8.5"
+  }
+}
